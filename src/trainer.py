@@ -98,6 +98,6 @@ class Trainer:
             "static_prediction": static_pred,
             "static_probability": static_proba,
             "metrics": metrics,
-            "drift_detected": drift_detected,
+            "drift_detected": bool(drift_detected),
             "model_version": self.continual_model.version,
         }

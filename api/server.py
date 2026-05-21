@@ -1,11 +1,15 @@
 """FastAPI server for the continual learning fraud detection system."""
 
 import sys
+import logging
 from pathlib import Path
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -90,8 +94,12 @@ def predict_and_learn(req: TransactionRequest):
     if req.label not in (0, 1):
         raise HTTPException(status_code=400, detail="Label must be 0 or 1")
 
-    result = pipeline.process_transaction(req.features, req.label)
-    return PredictAndLearnResponse(**result)
+    try:
+        result = pipeline.process_transaction(req.features, req.label)
+        return PredictAndLearnResponse(**result)
+    except Exception as e:
+        logger.exception(f"Error at predict-and-learn: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.post("/predict", response_model=PredictResponse)

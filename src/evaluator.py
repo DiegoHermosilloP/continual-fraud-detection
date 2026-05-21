@@ -37,7 +37,8 @@ class MetricsTracker:
 
     def _init_db(self):
         """Create metrics table if it doesn't exist."""
-        conn = sqlite3.connect(str(self.db_path))
+        conn = sqlite3.connect(str(self.db_path), timeout=10)
+        conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("""
             CREATE TABLE IF NOT EXISTS metrics (
                 step INTEGER PRIMARY KEY,
@@ -113,7 +114,7 @@ class MetricsTracker:
 
     def _persist(self, step: int, model_version: int, metrics: dict, drift: bool):
         """Write metrics row to SQLite."""
-        conn = sqlite3.connect(str(self.db_path))
+        conn = sqlite3.connect(str(self.db_path), timeout=10)
         conn.execute(
             """INSERT OR REPLACE INTO metrics
             (step, timestamp, model_version, accuracy, precision_score, recall,
@@ -138,7 +139,7 @@ class MetricsTracker:
 
     def get_history(self, last_n: int = 0) -> list[dict]:
         """Read metric history from SQLite."""
-        conn = sqlite3.connect(str(self.db_path))
+        conn = sqlite3.connect(str(self.db_path), timeout=10)
         conn.row_factory = sqlite3.Row
         if last_n > 0:
             rows = conn.execute(
